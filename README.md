@@ -13,11 +13,30 @@ or
 
 ## Installation
 
-[Follow this instruction](https://webostv.developer.lge.com/develop/app-test) to prepare your LG Smart TV  
-[Следуйте этой инструкции](https://bit.ly/3uyLWkl) чтобы подготовить ваш LG Smart TV
+### Install the latest release with the webOS CLI
 
-- Download [latest ipk file](https://github.com/adascal/kinopub.webos/releases/latest)
-- `$ ares-install --device $DEVICE_NAME $PATH_TO_IPK_FILE`
+Connect the computer and TV to the same network. Open **Developer Mode** on the TV and sign in.
+Enable **Dev Mode Status**. After the TV restarts, reopen the app and enable **Key Server**.
+[LG setup guide](https://webostv.developer.lge.com/develop/getting-started/developer-mode-app) · [Инструкция на русском](https://bit.ly/3uyLWkl)
+
+Run these commands once in a terminal outside the project. Replace `<TV-IP>` with the TV's IP address.
+Enter the passphrase from the TV when the CLI asks for it.
+
+```bash
+npm install -g @webos-tools/cli
+ares-setup-device -a tv -i 'host=<TV-IP>' -i 'port=9922' -i 'username=prisoner'
+ares-novacom -d tv -k
+```
+
+Download the standard `kinopub.webos_vX.Y.Z.ipk` from the [latest release](https://github.com/alexeyeryshev/kinopub.webos/releases/latest).
+For each install or update, run these commands in the download folder. Replace `X.Y.Z` with the release version.
+
+```bash
+ares-install -d tv kinopub.webos_vX.Y.Z.ipk
+ares-install -d tv -l | grep kinopub.webos
+```
+
+### Media Station X
 
 [Следуйте этой инструкции](https://bit.ly/3s4YoYg) чтобы установить через Media Station X
 
@@ -70,25 +89,8 @@ package. The OSE build expects a different permission layout and fails on a reta
 `rm: can't remove '/media/developer/temp': Permission denied`. Both packages install identically
 named `ares-*` binaries, so the script calls the TV CLI by full path.
 
-#### One-time TV setup
-
-Enable Developer Mode on the TV along with its key server, then register the TV once:
-
-```bash
-npx ares-setup-device --add tv --info "{'host':'<TV IP>','port':'9922','username':'prisoner'}"
-```
-
-```bash
-npx ares-novacom --device tv --getkey
-```
-
-The second command asks for the passphrase shown in the Developer Mode app. The app has to stay open
-while you install - the session expires after about 50 hours, and once it does the TV still answers
-ping but refuses port 9922.
-
-List registered devices with `npx ares-setup-device --listfull`; plain `--list` prints an empty table
-in this version of the CLI even when devices exist. Set the TV as the default target with
-`npx ares-setup-device --default <name>`, otherwise installs go to the emulator.
+Use the [webOS CLI instructions](#install-the-latest-release-with-the-webos-cli) to register the TV.
+Pass `--device tv` to `yarn deploy` to select it.
 
 ## Screenshots
 
